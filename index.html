@@ -219,6 +219,64 @@
       color: #5b21b6;
     }
 
+    /* ===== Mix Sub-Preset Selector Bar ===== */
+    .mix-subbar {
+      display: none;
+      background: #faf8ff;
+      border: 2px solid #c4b5fd;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      animation: fadeDown 0.16s ease;
+    }
+
+    .mix-subbar.show {
+      display: flex;
+    }
+
+    .mix-subbar-label {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #5b21b6;
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+
+    .mix-subbar-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .mix-preset-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 2px solid #ddd6fe;
+      background: #ffffff;
+      color: #4c1d95;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .mix-preset-btn:hover {
+      background: #f3e8ff;
+      border-color: #8b5cf6;
+    }
+
+    .mix-preset-btn.active {
+      background: #6d28d9;
+      border-color: #6d28d9;
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(109, 40, 217, 0.25);
+    }
+
     @media (max-width: 560px) {
       .seg-card {
         flex-wrap: wrap;
@@ -865,8 +923,26 @@
       gap: 12px;
     }
 
+    .mix-coin-bar.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mix-coin-bar.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .mix-coin-bar.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
     @media (max-width: 640px) {
-      .mix-coin-bar {
+      .mix-coin-bar,
+      .mix-coin-bar.cols-3,
+      .mix-coin-bar.cols-4 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .mix-coin-bar.cols-2 {
         grid-template-columns: repeat(2, 1fr);
         gap: 10px;
       }
@@ -1248,6 +1324,19 @@
       </div>
     </section>
 
+    <!-- Mixed Coin Sub-Preset Selector Bar -->
+    <section id="mixSubBar" class="mix-subbar" aria-label="混合硬幣組合選擇">
+      <span class="mix-subbar-label">✨ 選擇混合組合：</span>
+      <div class="mix-subbar-pills">
+        <button type="button" class="mix-preset-btn active" data-mix-preset="1_5">1元＋5元</button>
+        <button type="button" class="mix-preset-btn" data-mix-preset="1_10">1元＋10元</button>
+        <button type="button" class="mix-preset-btn" data-mix-preset="5_10">5元＋10元</button>
+        <button type="button" class="mix-preset-btn" data-mix-preset="10_50">10元＋50元</button>
+        <button type="button" class="mix-preset-btn" data-mix-preset="1_5_10">1元＋5元＋10元</button>
+        <button type="button" class="mix-preset-btn" data-mix-preset="all">全部（1・5・10・50元）</button>
+      </div>
+    </section>
+
     <!-- Teacher Settings Drawer -->
     <section id="settingsPanel" class="settings-panel" aria-label="教師教學設定">
       <div class="settings-header">
@@ -1404,10 +1493,110 @@
 
     const ALL_DENOMS = [1, 5, 10, 50];
 
+    const MIX_PRESETS = {
+      "1_5": {
+        label: "1元＋5元",
+        short: "1、5 元",
+        denoms: [1, 5],
+        scenarios: [
+          { emoji: "🍬", text: "買糖果餅乾" },
+          { emoji: "✏️", text: "買橡皮擦與鉛筆" },
+          { emoji: "🥖", text: "買餐包" },
+          { emoji: "🥤", text: "買小飲料" },
+          { emoji: "🍪", text: "買小點心" }
+        ],
+        takePools: {
+          "1-5": [6, 7, 8, 9, 11, 12, 13, 14],
+          "1-10": [7, 8, 9, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23, 24],
+          "6-10": [16, 17, 18, 19, 21, 22, 23, 24, 26, 27, 28, 29, 32, 34]
+        }
+      },
+      "1_10": {
+        label: "1元＋10元",
+        short: "1、10 元",
+        denoms: [1, 10],
+        scenarios: [
+          { emoji: "🍙", text: "買御飯糰" },
+          { emoji: "🥤", text: "買飲料" },
+          { emoji: "🍞", text: "買麵包" },
+          { emoji: "📓", text: "買筆記本" },
+          { emoji: "🖊️", text: "買原子筆" }
+        ],
+        takePools: {
+          "1-5": [11, 12, 13, 14, 21, 22, 23, 31, 32],
+          "1-10": [12, 13, 14, 15, 21, 22, 23, 24, 31, 32, 33, 34, 41, 42, 43, 52, 53],
+          "6-10": [24, 25, 34, 35, 43, 45, 52, 54, 61, 63, 72, 74, 83]
+        }
+      },
+      "5_10": {
+        label: "5元＋10元",
+        short: "5、10 元",
+        denoms: [5, 10],
+        scenarios: [
+          { emoji: "🍙", text: "買御飯糰" },
+          { emoji: "🥤", text: "買飲料" },
+          { emoji: "🍞", text: "買吐司麵包" },
+          { emoji: "🥛", text: "買鮮奶" },
+          { emoji: "📓", text: "買筆記本" }
+        ],
+        takePools: {
+          "1-5": [15, 25, 30, 35, 40, 45],
+          "1-10": [15, 25, 35, 45, 55, 65, 75, 85, 95],
+          "6-10": [45, 55, 65, 75, 85, 95, 105, 115, 125]
+        }
+      },
+      "10_50": {
+        label: "10元＋50元",
+        short: "10、50 元",
+        denoms: [10, 50],
+        scenarios: [
+          { emoji: "🍱", text: "買營養便當" },
+          { emoji: "🍜", text: "買一碗麵" },
+          { emoji: "🍔", text: "買漢堡套餐" },
+          { emoji: "📚", text: "買課外書" },
+          { emoji: "🎒", text: "買文具組" }
+        ],
+        takePools: {
+          "1-5": [60, 70, 80, 90, 110, 120, 130],
+          "1-10": [60, 70, 80, 90, 110, 120, 130, 140, 150, 160, 170, 180, 190],
+          "6-10": [120, 130, 140, 160, 170, 180, 190, 210, 220, 230, 240, 260, 270]
+        }
+      },
+      "1_5_10": {
+        label: "1元＋5元＋10元",
+        short: "1、5、10 元",
+        denoms: [1, 5, 10],
+        scenarios: [
+          { emoji: "🍙", text: "買飯糰與飲料" },
+          { emoji: "🍞", text: "買麵包點心" },
+          { emoji: "📓", text: "買筆記本與筆" },
+          { emoji: "🍰", text: "買小蛋糕" },
+          { emoji: "🥤", text: "買飲料" }
+        ],
+        takePools: {
+          "1-5": [16, 17, 18, 19, 26, 27, 28, 36, 37],
+          "1-10": [16, 17, 18, 19, 26, 27, 28, 29, 36, 37, 38, 46, 47, 48, 56, 58, 67],
+          "6-10": [37, 38, 39, 47, 48, 49, 57, 58, 66, 68, 76, 78, 87, 96]
+        }
+      },
+      "all": {
+        label: "全部混合（1・5・10・50元）",
+        short: "1、5、10、50 元",
+        denoms: [1, 5, 10, 50],
+        scenarios: SCENARIOS.mix,
+        takePools: {
+          "1-5": [15, 16, 22, 25, 35, 55, 56, 60, 65, 70, 75, 80, 85, 90, 95],
+          "1-10": [35, 55, 65, 68, 75, 85, 95, 110, 115, 120, 125, 135, 150, 160, 165, 175, 180, 185, 195],
+          "6-10": [88, 115, 128, 135, 142, 150, 165, 168, 175, 185, 193, 215, 225, 235, 255, 268]
+        }
+      }
+    };
+
     /* ===== App State ===== */
     const state = {
       mode: "count",       // "count" | "take" | "demo"
       denom: 1,            // 1 | 5 | 10 | 50 | "mix"
+      mixPreset: "1_5",    // "1_5" | "1_10" | "5_10" | "10_50" | "1_5_10" | "all"
       voiceOn: true,
       settings: {
         range: "1-10",     // "1-5" | "1-10" | "6-10"
@@ -1567,8 +1756,16 @@
       return state.denom === "mix";
     }
 
+    function getActiveMixPreset() {
+      return MIX_PRESETS[state.mixPreset] || MIX_PRESETS.all;
+    }
+
+    function getActiveMixDenoms() {
+      return getActiveMixPreset().denoms;
+    }
+
     function getDenomLabel() {
-      return isMix() ? "混合硬幣（1・5・10・50元）" : `${state.denom} 元硬幣`;
+      return isMix() ? `混合硬幣（${getActiveMixPreset().label}）` : `${state.denom} 元硬幣`;
     }
 
     function sumCoins(coins) {
@@ -1627,27 +1824,41 @@
 
     function generateMixedCountCoins() {
       const range = state.settings.range;
-      let targetCoinQty, denomVariety;
-      if (range === "1-5") {
-        targetCoinQty = 3 + Math.floor(Math.random() * 3); // 3~5 coins
-        denomVariety = 2;
-      } else if (range === "6-10") {
-        targetCoinQty = 6 + Math.floor(Math.random() * 5); // 6~10 coins
-        denomVariety = Math.random() < 0.5 ? 3 : 4;
-      } else {
-        targetCoinQty = 4 + Math.floor(Math.random() * 5); // 4~8 coins
-        denomVariety = Math.random() < 0.55 ? 2 : 3;
-      }
+      const presetDenoms = getActiveMixDenoms();
+      let targetCoinQty, chosen;
 
-      // Pick which denominations to include
-      const shuffled = [...ALL_DENOMS].sort(() => Math.random() - 0.5);
-      const chosen = shuffled.slice(0, denomVariety);
+      if (presetDenoms.length <= 3) {
+        // Specific 2-coin or 3-coin combination: always include all coins in the selected combo!
+        chosen = [...presetDenoms];
+        if (range === "1-5") {
+          targetCoinQty = Math.max(chosen.length + 1, 3 + Math.floor(Math.random() * 3)); // 3~5 coins
+        } else if (range === "6-10") {
+          targetCoinQty = 6 + Math.floor(Math.random() * 5); // 6~10 coins
+        } else {
+          targetCoinQty = Math.max(chosen.length + 1, 4 + Math.floor(Math.random() * 5)); // 4~8 coins
+        }
+      } else {
+        // All 4 coins mixed
+        let denomVariety;
+        if (range === "1-5") {
+          targetCoinQty = 3 + Math.floor(Math.random() * 3); // 3~5 coins
+          denomVariety = 2;
+        } else if (range === "6-10") {
+          targetCoinQty = 6 + Math.floor(Math.random() * 5); // 6~10 coins
+          denomVariety = Math.random() < 0.5 ? 3 : 4;
+        } else {
+          targetCoinQty = 4 + Math.floor(Math.random() * 5); // 4~8 coins
+          denomVariety = Math.random() < 0.55 ? 2 : 3;
+        }
+        const shuffled = [...presetDenoms].sort(() => Math.random() - 0.5);
+        chosen = shuffled.slice(0, denomVariety);
+      }
 
       // Guarantee at least 1 of each chosen denomination
       const denomsList = [...chosen];
       while (denomsList.length < targetCoinQty) {
         const pick = chosen[Math.floor(Math.random() * chosen.length)];
-        // Avoid too many 50s in easy mode
+        // Cap 50元 count slightly so totals stay realistic for SPED students
         if (pick === 50 && denomsList.filter(d => d === 50).length >= (range === "1-5" ? 2 : 4)) {
           const non50 = chosen.filter(d => d !== 50);
           denomsList.push(non50[Math.floor(Math.random() * non50.length)]);
@@ -1672,42 +1883,40 @@
 
     function generateMixedChoiceOptions(correctAmount, coins, optionCount) {
       const pool = new Set([correctAmount]);
+      const presetDenoms = getActiveMixDenoms();
+      const minStep = Math.min(...presetDenoms); // e.g., 10 for [10,50], 5 for [5,10], 1 for [1,5]
       const presentDenoms = Array.from(new Set(coins.map(c => c.denom)));
       const candidateOffsets = [];
+
+      // First: realistic +/- single coin errors from coins actually in this preset
       presentDenoms.forEach(d => {
-        candidateOffsets.push(d, -d);
+        candidateOffsets.push(d, -d, d * 2, -d * 2);
       });
-      [5, -5, 10, -10, 1, -1, 50, -50, 15, -15, 20, -20].forEach(o => {
+      // Fallback steps that stay valid multiples of minStep (so 10+50 never suggests 131!)
+      [minStep, -minStep, minStep * 2, -minStep * 2, minStep * 3, -minStep * 3, minStep * 5, -minStep * 5].forEach(o => {
         if (!candidateOffsets.includes(o)) candidateOffsets.push(o);
       });
 
-      // Light shuffle of first few relevant offsets
-      const head = candidateOffsets.slice(0, Math.min(8, candidateOffsets.length)).sort(() => Math.random() - 0.5);
+      const head = candidateOffsets.slice(0, Math.min(6, candidateOffsets.length)).sort(() => Math.random() - 0.5);
       const orderedOffsets = [...head, ...candidateOffsets.slice(head.length)];
 
       for (const off of orderedOffsets) {
         if (pool.size >= optionCount) break;
         const cand = correctAmount + off;
-        if (cand > 0) pool.add(cand);
+        if (cand > 0 && cand % minStep === 0) pool.add(cand);
       }
-      let extra = 5;
+      let extra = minStep;
       while (pool.size < optionCount) {
         pool.add(correctAmount + extra);
-        extra += 5;
+        extra += minStep;
       }
       return Array.from(pool).sort(() => Math.random() - 0.5);
     }
 
     function pickMixedTakeAmount() {
       const range = state.settings.range;
-      let pools;
-      if (range === "1-5") {
-        pools = [15, 16, 22, 25, 35, 55, 56, 60, 65, 70, 75, 80, 85, 90, 95];
-      } else if (range === "6-10") {
-        pools = [88, 115, 128, 135, 142, 150, 165, 168, 175, 185, 193, 215, 225, 235, 255, 268];
-      } else {
-        pools = [35, 55, 65, 68, 75, 85, 95, 110, 115, 120, 125, 135, 150, 160, 165, 175, 180, 185, 195];
-      }
+      const preset = getActiveMixPreset();
+      const pools = preset.takePools[range] || preset.takePools["1-10"];
       let amt = pools[Math.floor(Math.random() * pools.length)];
       if (amt === state.lastCountUsed && pools.length > 1) {
         const idx = (pools.indexOf(amt) + 1 + Math.floor(Math.random() * (pools.length - 1))) % pools.length;
@@ -1843,15 +2052,17 @@
 
     function nextTakeQuestion(shouldSpeak = true) {
       stopAutoTimers();
+      let list;
       if (isMix()) {
         state.takeTargetAmount = pickMixedTakeAmount();
         state.takeTargetCount = 0;
+        list = getActiveMixPreset().scenarios;
       } else {
         const count = pickRandomCount();
         state.takeTargetCount = count;
         state.takeTargetAmount = count * state.denom;
+        list = SCENARIOS[state.denom];
       }
-      const list = SCENARIOS[state.denom];
       state.takeScenario = list[Math.floor(Math.random() * list.length)];
       state.takeCoins = [];
       state.hadMistakeThisQ = false;
@@ -1945,7 +2156,7 @@
       }
 
       const subPrompt = mixMode
-        ? "目前練習：混合硬幣（從大面額開始累加最好數！）"
+        ? `目前練習：${getActiveMixPreset().label}（從大面額開始累加最好數！）`
         : `目前練習：${state.denom} 元硬幣（${state.denom === 1 ? "1 個 1 個數" : `${state.denom} 個 ${state.denom} 個數`}）`;
 
       stage.innerHTML = `
@@ -2135,8 +2346,10 @@
       const maxCoinsAllowed = mixMode ? 20 : 15;
 
       let runningBadge = 0;
+      const mixPreset = getActiveMixPreset();
+      const activeDenoms = mixPreset.denoms;
       const trayContentHtml = currentQty === 0
-        ? `<div class="tray-empty">👇 點下面按鈕，把 <strong>${mixMode ? "1、5、10、50 元硬幣" : `${state.denom} 元硬幣`}</strong> 放進托盤裡！</div>`
+        ? `<div class="tray-empty">👇 點下面按鈕，把 <strong>${mixMode ? `${mixPreset.short}硬幣` : `${state.denom} 元硬幣`}</strong> 放進托盤裡！</div>`
         : `<div class="coins-grid">` +
             state.takeCoins.map((c, idx) => {
               const src = COIN_IMAGES[c.denom][c.face];
@@ -2165,8 +2378,8 @@
       const controlsHtml = mixMode
         ? `
           <div class="take-controls mix-layout">
-            <div class="mix-coin-bar">
-              ${ALL_DENOMS.map(d => `
+            <div class="mix-coin-bar cols-${activeDenoms.length}">
+              ${activeDenoms.map(d => `
                 <button type="button" class="mix-add-btn denom-${d}" data-add-denom="${d}" ${state.questionSolved || currentQty >= maxCoinsAllowed ? "disabled" : ""}>
                   <img src="${COIN_IMAGES[d].back}" alt="${d}元" />
                   <span>＋ ${d} 元</span>
@@ -2215,7 +2428,7 @@
             <button type="button" class="speak-btn" id="btnSpeakTake" title="朗讀題目">🔊</button>
             <div>
               <h2 class="prompt-title">請拿剛好的錢！</h2>
-              <div class="prompt-sub">${mixMode ? "自由搭配 1、5、10、50 元湊出剛好金額（任何正確拿法都算對！）" : `用 ${state.denom} 元硬幣湊出指定金額（點托盤硬幣可拿回）`}</div>
+              <div class="prompt-sub">${mixMode ? `自由搭配 ${mixPreset.short}湊出剛好金額（任何正確拿法都算對！）` : `用 ${state.denom} 元硬幣湊出指定金額（點托盤硬幣可拿回）`}</div>
             </div>
           </div>
           <div class="progress-badge">
@@ -2365,8 +2578,11 @@
         ? "（尚未擺放）"
         : (mixMode ? `（${formatCoinBreakdown(state.demoCoins)}）` : `（${qty} 個 ${state.denom} 元）`);
 
+      const mixPreset = getActiveMixPreset();
+      const activeDenoms = mixPreset.denoms;
+
       const trayHtml = qty === 0
-        ? `<div class="tray-empty">📋 教師示範托盤：按下方按鈕加入 <strong>${mixMode ? "1、5、10、50 元硬幣" : `${state.denom} 元硬幣`}</strong>，開始帶全班數數！</div>`
+        ? `<div class="tray-empty">📋 教師示範托盤：按下方按鈕加入 <strong>${mixMode ? `${mixPreset.short}硬幣` : `${state.denom} 元硬幣`}</strong>，開始帶全班數數！</div>`
         : `<div class="coins-grid">` +
             state.demoCoins.map((c, idx) => {
               const src = COIN_IMAGES[c.denom][state.demoFace];
@@ -2387,8 +2603,8 @@
 
       const demoAddButtonsHtml = mixMode
         ? `
-          <div class="mix-coin-bar" style="width:100%;">
-            ${ALL_DENOMS.map(d => `
+          <div class="mix-coin-bar cols-${activeDenoms.length}" style="width:100%;">
+            ${activeDenoms.map(d => `
               <button type="button" class="mix-add-btn denom-${d}" data-demo-add="${d}" ${qty >= 20 ? "disabled" : ""}>
                 <img src="${COIN_IMAGES[d][state.demoFace]}" alt="${d}元" />
                 <span>＋ ${d} 元</span>
@@ -2411,7 +2627,7 @@
           <div class="prompt-wrap">
             <button type="button" class="speak-btn" id="btnDemoSpeak" title="朗讀目前總金額">🔊</button>
             <div>
-              <h2 class="prompt-title">教師教學示範板（${mixMode ? "混合硬幣" : `${state.denom} 元`}）</h2>
+              <h2 class="prompt-title">教師教學示範板（${mixMode ? mixPreset.label : `${state.denom} 元`}）</h2>
               <div class="prompt-sub">自由擺放硬幣、切換正反面、隱藏答案提問、一鍵逐一帶數</div>
             </div>
           </div>
@@ -2591,7 +2807,7 @@
       document.getElementById("statTotal").textContent = `${state.roundTotal} 題`;
       document.getElementById("statFirstTry").textContent = `${state.firstTryCorrect} 題`;
       const modeName = state.mode === "count" ? "數硬幣" : "拿硬幣";
-      const denomText = isMix() ? "混合硬幣" : `${state.denom} 元`;
+      const denomText = isMix() ? getActiveMixPreset().label : `${state.denom} 元`;
       document.getElementById("summaryTitle").textContent = `${denomText}${modeName}・完成！`;
       document.getElementById("summaryDesc").textContent =
         state.firstTryCorrect === state.roundTotal
@@ -2627,6 +2843,7 @@
       });
 
       // Denomination tabs
+      const mixSubBar = document.getElementById("mixSubBar");
       document.querySelectorAll(".coin-tab").forEach(btn => {
         btn.addEventListener("click", () => {
           const raw = btn.dataset.denom;
@@ -2638,6 +2855,21 @@
             const active = bVal === newDenom;
             b.classList.toggle("active", active);
             b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          mixSubBar.classList.toggle("show", newDenom === "mix");
+          state.demoCoins = [];
+          resetRound();
+        });
+      });
+
+      // Mixed coin sub-preset pills
+      document.querySelectorAll("[data-mix-preset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const newPreset = btn.dataset.mixPreset;
+          if (newPreset === state.mixPreset) return;
+          state.mixPreset = newPreset;
+          document.querySelectorAll("[data-mix-preset]").forEach(b => {
+            b.classList.toggle("active", b.dataset.mixPreset === newPreset);
           });
           state.demoCoins = [];
           resetRound();
