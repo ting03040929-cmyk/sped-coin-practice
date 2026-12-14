@@ -4,6 +4,11 @@
 
 🔗 **線上使用網址**：https://ting03040929-cmyk.github.io/sped-coin-practice/
 
+## 07 七種題型互動練習合輯（1元・5元・10元・50元）
+- 🗂️ **總入口頁**：https://ting03040929-cmyk.github.io/sped-coin-practice/07-index.html
+- 🏫 **課堂練習（72 小題）**：https://ting03040929-cmyk.github.io/sped-coin-practice/07-classroom.html
+- 🏠 **回家功課（72 小題）**：https://ting03040929-cmyk.github.io/sped-coin-practice/07-homework.html
+
 ## 功能特色
 - **單一硬幣關卡**：1 元、5 元、10 元、50 元
 - **✨ 混合硬幣六種階梯組合**：
